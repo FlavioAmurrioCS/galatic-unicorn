@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://www.schemastore.org/pre-commit-config.json
+---
+# `mise-` hooks run each tool through `mise exec` at the version pinned in
+# .config/mise.toml, so they work from IDEs/git GUIs without an activated shell.
+exclude: ^(backup|firmware|typings)/
+repos:
+  - repo: https://github.com/FlavioAmurrioCS/system-hooks
+    rev: v2026.11.27
+    hooks:
+      - id: mise-check-added-large-files
+      - id: mise-check-yaml
+      - id: mise-end-of-file-fixer
+      - id: mise-trailing-whitespace
+      - id: mise-gitleaks
+      - id: mise-ruff-check
+        args: [--fix]
+      - id: mise-ruff-format
+      - id: mise-rumdl-check
+      - id: mise-rumdl-fmt
+      - id: mise-tombi-format
+      # Needs the stubs in .venv: `mise run hooks` installs them.
+      - id: mise-pyrefly-check
+  - repo: local
+    hooks:
+      # system-hooks' mise-ty runs `uv check`, which fails on this virtual
+      # (non-package) project, so run the pinned ty directly.
+      - id: ty
+        name: ty
+        entry: mise exec ty -- ty check
+        language: system
+        types_or: [python, pyi]
+        pass_filenames: false
+      - id: mise-fmt
+        name: mise-fmt
+        entry: mise fmt
+        language: system
+        files: ^\.config/mise\.toml$
+        pass_filenames: false

@@ -1,0 +1,108 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
+[tools]
+"pypi:pre-commit-hooks" = "6.0.0"
+"pypi:pyrefly" = "1.5.2"
+gitleaks = "8.30.1"
+pre-commit = "4.7.0"
+ruff = "0.17.6"
+rumdl = "0.3.11"
+tombi = "1.11.4"
+ty = "1.2.0"
+uv = "0.13.13"
+
+[env]
+MPREMOTE = "uvx mpremote connect auto"
+FW_VERSION = "v1.29.0"
+FW_FILE = "pico_w_galactic-v1.29.0-micropython-with-filesystem.uf2"
+FW_SHA256 = "beff6c2e7e3da720006ecaa93b63a6ece25dfa650a24d863faf6e488f7a696aa"
+
+[tasks.backup]
+description = "Copy every file on the board into ./backup"
+run = "mkdir -p backup && $MPREMOTE cp -r : backup/"
+
+[tasks.firmware]
+description = "Download and verify the firmware UF2"
+run = """
+mkdir -p firmware
+[ -f "firmware/$FW_FILE" ] || curl -fL -o "firmware/$FW_FILE" "https://github.com/pimoroni/unicorn/releases/download/$FW_VERSION/$FW_FILE"
+echo "$FW_SHA256  firmware/$FW_FILE" | shasum -a 256 -c
+"""
+
+[tasks.flash]
+description = "Flash firmware (WIPES the board filesystem; run `mise run backup` first)"
+depends = ["firmware"]
+run = """
+$MPREMOTE exec "import machine; machine.bootloader()" || true
+for i in $(seq 1 20); do [ -d /Volumes/RPI-RP2 ] && break; sleep 1; done
+if [ ! -d /Volumes/RPI-RP2 ]; then echo "Hold BOOTSEL and tap RESET, then re-run mise run flash"; exit 1; fi
+cp "firmware/$FW_FILE" /Volumes/RPI-RP2/
+"""
+
+[tasks.deploy]
+description = "Upload device code and restart"
+dir = "{{config_root}}/device"
+run = """
+test -f secrets.py || { echo "create device/secrets.py from secrets.py.example"; exit 1; }
+$MPREMOTE cp config.py secrets.py ntfy.py chime.py main.py : + reset
+"""
+
+[tasks.repl]
+description = "Open a MicroPython REPL"
+raw = true
+run = "$MPREMOTE repl"
+
+[tasks.logs]
+description = "Soft-reset and follow device output (Ctrl-] to quit)"
+raw = true
+run = "$MPREMOTE soft-reset repl"
+
+[tasks.info]
+description = "Show board firmware version"
+run = "$MPREMOTE exec \"import os; print(os.uname())\""
+
+[tasks.send]
+description = "Send a test notification to the configured ntfy topic"
+usage = '''
+arg "<message>" help="Message text"
+flag "-t --title <title>" help="Message title"
+flag "-p --priority <priority>" default="3" help="ntfy priority 1-5"
+'''
+run = """
+topic=$(python3 -c "import re;print(re.search(r'NTFY_TOPIC\\s*=\\s*[\\"\\x27]([^\\"\\x27]+)',open('device/secrets.py').read()).group(1))")
+curl -sf -H "Priority: $usage_priority" ${usage_title:+-H "Title: $usage_title"} -d "$usage_message" "https://ntfy.sh/$topic" >/dev/null && echo sent
+"""
+
+[tasks.stubs]
+description = "Install MicroPython + Pimoroni type stubs into .venv (for ty/pyrefly/Pylance)"
+run = """
+uv sync --quiet
+# MicroPython's stdlib VERSIONS lists modules such as time and gc, but the rp2
+# package ships them at the top of site-packages instead of in stdlib/. ty and
+# Pylance only look in stdlib/ for those names, so copy them there.
+sp=.venv/lib/python3.12/site-packages
+for f in "$sp"/*.pyi; do
+  m=$(basename "$f" .pyi)
+  if grep -q "^$m:" "$sp/stdlib/VERSIONS" && [ ! -e "$sp/stdlib/$m.pyi" ] && [ ! -d "$sp/stdlib/$m" ]; then
+    cp "$f" "$sp/stdlib/"
+  fi
+done
+"""
+
+[tasks.typecheck]
+description = "Type check device code against MicroPython stubs (pyrefly + ty)"
+depends = ["stubs"]
+run = ["pyrefly check", "ty check"]
+
+[tasks.lint]
+description = "Lint and format-check device code"
+run = ["ruff check", "ruff format --check"]
+
+[tasks.hooks]
+description = "Install the git pre-commit hook (and the stubs the typecheck hook needs)"
+depends = ["stubs"]
+run = "pre-commit install --install-hooks"
+
+[tasks.check]
+description = "Run every pre-commit hook on all files"
+run = "pre-commit run --all-files"

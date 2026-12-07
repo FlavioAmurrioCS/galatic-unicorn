@@ -1,0 +1,70 @@
+[project]
+name = "galactic-unicorn-ntfy"
+version = "0.1.0"
+description = "ntfy.sh notifier for the Pimoroni Galactic Unicorn (MicroPython)"
+# CPython for the stub venv only. The board runs MicroPython v1.29, which reports
+# Python 3.4 but supports roughly 3.8 syntax (minus positional-only params), so
+# the checkers below target 3.8.
+requires-python = ">=3.12"
+
+[dependency-groups]
+dev = [
+  "micropython-rp2-rpi_pico_w-stubs~=1.29.0",
+  "pimoroni-pico-stubs",
+]
+
+[tool.pyrefly]
+project-includes = ["device"]
+# pyrefly can't use MicroPython's stdlib as its typeshed, so site-packages goes
+# on the search path, which wins over the bundled stdlib for time, socket, ...
+search-path = ["device", ".venv/lib/python3.12/site-packages"]
+python-version = "3.8"
+python-platform = "linux"
+
+# Pylance (VS Code) reads this.
+[tool.pyright]
+include = ["device"]
+extraPaths = ["device"]
+venvPath = "."
+venv = ".venv"
+typeshedPath = ".venv/lib/python3.12/site-packages"
+pythonVersion = "3.8"
+pythonPlatform = "Linux"
+reportMissingModuleSource = false
+
+[tool.ruff]
+target-version = "py38"
+line-length = 100
+src = ["device"]
+builtins = ["const"]  # MicroPython's micropython.const
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["UP031"]  # %-formatting is fine (and cheap) on MicroPython
+
+[tool.ruff.lint.isort]
+known-first-party = ["chime", "config", "ntfy", "secrets"]
+
+[tool.rumdl.MD013]
+reflow = true  # `rumdl fmt` wraps prose at 80 columns
+code-blocks = false
+
+# Type checking against the MicroPython + Pimoroni stubs in .venv (`mise run stubs`).
+# MicroPython's own stdlib (time, sys, socket, ...) ships as a typeshed-style
+# `stdlib/` folder in site-packages, used in place of CPython's.
+# The site-packages path includes the venv's Python version: keep it in sync
+# with .python-version.
+[tool.ty.environment]
+python = ".venv"
+python-version = "3.8"
+python-platform = "linux"
+root = ["device"]
+# Must not sit inside a first-party root or extra-paths, or ty panics:
+# site-packages is searched after stdlib, so it is safe here.
+typeshed = ".venv/lib/python3.12/site-packages"
+
+[tool.ty.src]
+include = ["device"]
+
+[tool.uv]
+package = false

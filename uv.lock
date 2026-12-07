@@ -1,0 +1,54 @@
+version = 1
+revision = 5
+requires-python = ">=3.12"
+
+[[package]]
+name = "galactic-unicorn-ntfy"
+version = "0.1.0"
+source = { virtual = "." }
+
+[package.dev-dependencies]
+dev = [
+    { name = "micropython-rp2-rpi-pico-w-stubs" },
+    { name = "pimoroni-pico-stubs" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "micropython-rp2-rpi-pico-w-stubs", specifier = "~=1.29.0" },
+    { name = "pimoroni-pico-stubs" },
+]
+
+[[package]]
+name = "micropython-rp2-rpi-pico-w-stubs"
+version = "1.29.0.post1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "micropython-stdlib-stubs" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fa/0a/9d71d6aba1e82bc5bc8867a4d27e713e0f4a76bfeb73da1a6822c192c97c/micropython_rp2_rpi_pico_w_stubs-1.29.0.post1.tar.gz", hash = "sha256:5e559beb45c1321b1602ad917b61f00e2fc8b8cce9013e763a3fcd19b22b6d83", size = 101420, upload-time = "2026-08-30T14:53:55.034Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c7/01/545f2998776ba2015d5d5d36f3ca7401a0f9e41b621491c1e8fe587a80f0/micropython_rp2_rpi_pico_w_stubs-1.29.0.post1-py2.py3-none-any.whl", hash = "sha256:012fcf1226e7417eef2adbca32a07696e368030fa48c0b859a03febcba0d87ca", size = 131571, upload-time = "2026-08-30T14:53:56.065Z" },
+]
+
+[[package]]
+name = "micropython-stdlib-stubs"
+version = "1.29.0.post2"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3a/e6/3edc7601ecbfb1deaee29e7e8beadb7e2d4877b5ed4f71f0c6644bb7493d/micropython_stdlib_stubs-1.29.0.post2-py3-none-any.whl", hash = "sha256:bdcd54d9896d8e1d455b3a99995d82a8399e1e2c9cb94eacabe278e5c2397783", size = 154274, upload-time = "2026-08-31T11:34:33.329Z" },
+]
+
+[[package]]
+name = "pimoroni-pico-stubs"
+version = "1.21.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "micropython-rp2-rpi-pico-w-stubs" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/88/d6/df4d25d8fe6b5153eb1057f3e4f6dc2c1f9ef3d7dd1733f68d3499c7b67e/pimoroni_pico_stubs-1.21.0.tar.gz", hash = "sha256:27c6a066fc581dfca4948f216d872ea5fb8b6c31304eb5ba89f2f72232a0db1b", size = 23719, upload-time = "2024-03-11T14:49:43.436Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5e/52/97b2de47eb2f602f3c2dca0118a399aa1be87d9c9dde438ca044aee7b21e/pimoroni_pico_stubs-1.21.0-py3-none-any.whl", hash = "sha256:2ffb860c9f389b5003378df7f1e28a5a499a2a89368166ae64ada31505c0f488", size = 43310, upload-time = "2024-03-11T14:49:41.392Z" },
+]
