@@ -32,3 +32,7 @@ WIFI_COUNTRY = "US"  # 2-letter regulatory domain for the Wi-Fi radio
 # SLEEP button turns the display off. Messages keep arriving and are shown
 # (without a chime) on wake; urgent ones still show and chime while asleep.
 URGENT_PRIORITY = 5
+
+# Temporary: show the static GitHub contribution graph (contrib.py) on the idle
+# screen instead of a blank one. Set to False to go back to a dark idle screen.
+CONTRIB_IDLE: bool = True

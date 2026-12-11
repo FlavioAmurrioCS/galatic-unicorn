@@ -12,6 +12,7 @@ from picographics import DISPLAY_GALACTIC_UNICORN, PicoGraphics
 
 import chime
 import config
+import contrib
 import secrets
 from ntfy import NtfyStream
 
@@ -50,6 +51,8 @@ def status_pixel(pen):
 def show_status_only(pen):
     gfx.set_pen(BLACK)
     gfx.clear()
+    if config.CONTRIB_IDLE and not asleep:
+        contrib.draw(gfx)
     status_pixel(pen)
     gu.update(gfx)
 

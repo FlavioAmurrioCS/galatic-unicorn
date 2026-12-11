@@ -44,7 +44,7 @@ description = "Upload device code and restart"
 dir = "{{config_root}}/device"
 run = """
 test -f secrets.py || { echo "create device/secrets.py from secrets.py.example"; exit 1; }
-$MPREMOTE cp config.py secrets.py ntfy.py chime.py main.py : + reset
+$MPREMOTE cp config.py secrets.py ntfy.py chime.py contrib.py main.py : + reset
 """
 
 [tasks.repl]
